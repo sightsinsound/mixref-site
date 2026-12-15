@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MixRef — Mix against your references</title>
+<meta name="description" content="A Mac app that compares your bounce with your reference tracks and tells you what to fix first: how it sounds, how to fix it in the mix, and what Ozone can do.">
+<meta property="og:title" content="MixRef — Mix against your references">
+<meta property="og:description" content="Compare your bounce with the tracks you want to sound like. MixRef ranks what to fix first and explains how it sounds and how to fix it.">
+<meta property="og:image" content="https://gitterhubbb.github.io/mixref-site/assets/cover.png">
+<meta property="og:url" content="https://gitterhubbb.github.io/mixref-site/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  /* Colours from MixRef's Studio theme */
+  :root {
+    --bg: #17130f;
+    --card: #221c16;
+    --card-2: #1c1712;
+    --line: rgba(255, 236, 200, 0.09);
+    --line-strong: rgba(255, 236, 200, 0.16);
+    --text: #f3ead9;
+    --muted: #c3b59d;
+    --dim: #8a7d68;
+    --amber: #f5a623;
+    --amber-soft: rgba(245, 166, 35, 0.14);
+    --green: #6fbf73;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    background:
+      radial-gradient(1100px 560px at 82% -10%, rgba(245, 166, 35, 0.16), transparent 60%),
+      radial-gradient(800px 460px at 0% 8%, rgba(232, 120, 60, 0.08), transparent 60%),
+      var(--bg);
+  }
+  a { color: var(--amber); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  nav { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
+  .mark { display: flex; align-items: center; gap: 12px; font: 800 19px var(--mono); letter-spacing: 6px; color: var(--text); text-decoration: none; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px 2px rgba(245, 166, 35, 0.7); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 700 13px var(--mono); letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+    padding: 14px 22px; border-radius: 8px; border: 1px solid var(--line-strong); color: var(--text);
+  }
+  .btn-primary { background: var(--amber); color: #1a1208; border-color: var(--amber); }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .hero { padding: 54px 0 30px; text-align: center; }
+  .hero h1 { font-size: clamp(40px, 6vw, 68px); line-height: 1.04; letter-spacing: -1px; margin: 0 auto 22px; max-width: 900px; }
+  .hero h1 span { color: var(--amber); }
+  .hero p.lead { font-size: 21px; color: var(--muted); max-width: 720px; margin: 0 auto 32px; }
+  .hero .cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .hero .fine { margin-top: 16px; font: 500 13px var(--mono); color: var(--dim); letter-spacing: 1px; }
+  .shot { display: block; width: 100%; border-radius: 12px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-strong); }
+  .hero .shot { margin-top: 56px; }
+  section { padding: 84px 0 10px; }
+  .kicker { font: 700 13px var(--mono); letter-spacing: 3px; color: var(--amber); text-transform: uppercase; margin: 0 0 12px; }
+  h2 { font-size: clamp(30px, 4vw, 42px); line-height: 1.12; letter-spacing: -0.5px; margin: 0 0 16px; }
+  h3 { font-size: 21px; margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: 19px; max-width: 760px; margin: 0 0 40px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 26px; }
+  .card p { margin: 0; color: var(--muted); }
+  .num { font: 800 14px var(--mono); color: #1a1208; background: var(--amber); width: 30px; height: 30px; border-radius: 6px; display: grid; place-items: center; margin-bottom: 16px; }
+  .feature { display: grid; grid-template-columns: 1fr 1.55fr; gap: 44px; align-items: center; padding: 46px 0; border-top: 1px solid var(--line); }
+  .feature:first-of-type { border-top: 0; }
+  .feature.flip { grid-template-columns: 1.55fr 1fr; }
+  .feature.flip .copy { order: 2; }
+  .feature p { color: var(--muted); margin: 0 0 12px; }
+  .feature ul { margin: 10px 0 0; padding-left: 20px; color: var(--muted); }
+  .feature li { margin: 6px 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .tag { display: inline-block; font: 700 12px var(--mono); letter-spacing: 2px; color: var(--amber); border: 1px solid rgba(245, 166, 35, 0.4); border-radius: 5px; padding: 4px 9px; margin-bottom: 14px; }
+  .faq { max-width: 820px; }
+  .faq details { border-bottom: 1px solid var(--line); }
+  .faq summary { cursor: pointer; list-style: none; padding: 20px 34px 20px 0; font-weight: 600; font-size: 18px; position: relative; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; position: absolute; right: 4px; top: 16px; font: 400 24px var(--mono); color: var(--amber); }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { margin: 0 0 22px; color: var(--muted); }
+  .buy { text-align: center; background: var(--card); border: 1px solid var(--line-strong); border-radius: 16px; padding: 56px 28px; margin-top: 40px; }
+  .price { font: 800 54px var(--mono); margin: 6px 0 4px; }
+  .buy ul { list-style: none; padding: 0; margin: 22px auto 30px; color: var(--muted); display: flex; gap: 10px 26px; flex-wrap: wrap; justify-content: center; max-width: 760px; }
+  .buy li::before { content: "● "; color: var(--green); font-size: 12px; }
+  footer { padding: 70px 0 56px; color: var(--dim); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
+  @media (max-width: 860px) {
+    .steps, .grid3 { grid-template-columns: 1fr; }
+    .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; }
+    .feature.flip .copy { order: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="mark" href="#"><span class="dot"></span>MIXREF</a>
+    <a class="btn btn-primary" href="https://sightsound.gumroad.com/l/mixref">Buy · $9.99</a>
+  </nav>
+
+  <header class="hero">
+    <h1>Mix against your <span>references.</span></h1>
+    <p class="lead">MixRef compares your bounce with the tracks you want to sound like, then tells you what to fix first: how it sounds, how to fix it in the mix, and what your mastering chain can do.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://sightsound.gumroad.com/l/mixref">Get MixRef for Mac</a>
+      <a class="btn" href="#how">How it works</a>
+    </div>
+    <div class="fine">MAC APP · APPLE SILICON · RUNS OFFLINE · NO ACCOUNT</div>
+    <img class="shot" src="assets/overview-studio.png" alt="MixRef's results page: loudness meters against the references, a mix health gauge, and a ranked list of what to fix next">
+  </header>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Bounce, drop, fix the first thing.</h2>
+    <p class="sub">No stems to export and no plugin to set up. MixRef works on the stereo bounce you already make.</p>
+    <div class="steps">
+      <div class="card"><div class="num">1</div><h3>Bounce your mix</h3><p>Export from any DAW. Or point MixRef at your bounce folder, and it analyzes every new export as soon as it's written.</p></div>
+      <div class="card"><div class="num">2</div><h3>Add up to 4 references</h3><p>Drop in the tracks you want to sound like, or pick a saved reference set. References are analyzed once and remembered.</p></div>
+      <div class="card"><div class="num">3</div><h3>Work down "Do next"</h3><p>Findings are grouped into numbered steps, low end first. Each one says what to listen for, how to fix it in the mix, and what Ozone can do.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What you get</p>
+    <h2>Numbers that tell you what to do.</h2>
+    <p class="sub">Everything is measured against your own references, loudness-matched, so a louder reference never fools you.</p>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">DO NEXT</span>
+        <h3>A ranked to-do list, not a wall of graphs</h3>
+        <p>MixRef groups related findings into steps and orders them: the low end first, because fixing it changes everything above it.</p>
+        <ul>
+          <li><b>Listen:</b> what the problem sounds like and how to confirm it by ear</li>
+          <li><b>In the mix:</b> what to change on your tracks</li>
+          <li><b>In Ozone:</b> what the master can do, or "fix it in the mix"</li>
+          <li>Flip <b>Tried</b>, and the next bounce shows whether it worked</li>
+        </ul>
+      </div>
+      <img class="shot" src="assets/overview-studio.png" alt="Mix health gauge and the Do next steps with Listen, In the mix and In Ozone advice">
+    </div>
+
+    <div class="feature flip">
+      <div class="copy">
+        <span class="tag">TONAL BALANCE</span>
+        <h3>Your curve against the references' range</h3>
+        <p>Nine bands from sub to air, loudness-matched, drawn against the spread of your references. Switch between a curve and fader strips.</p>
+        <p>Next to it, <b>the low end on the beat</b>: one beat of your drops folded on the kick, so you can see whether the bass ducks under the kick and how long the kick rings.</p>
+      </div>
+      <img class="shot" src="assets/tonal-balance.png" alt="Tonal balance curve against a green reference range, and the low end folded over one beat">
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">ENERGY OVER TIME</span>
+        <h3>Drops compared with drops</h3>
+        <p>Short-term loudness of your mix and each reference at Spotify playback level, with intros, builds, breaks and drops detected automatically.</p>
+        <p>The sections table compares each kind of section with the same kind in the references, so a breakdown is judged as a breakdown.</p>
+      </div>
+      <img class="shot" src="assets/energy-timeline.png" alt="Loudness over time for the mix and three references, with detected sections">
+    </div>
+
+    <div class="feature flip">
+      <div class="copy">
+        <span class="tag">MASTER MODE</span>
+        <h3>See what your master chain actually did</h3>
+        <p>Drop in the premaster as well as the master. MixRef shows the loudness gained, the dynamics given up, the tonal change at matched loudness, and any low-end widening.</p>
+        <p>Each note names the Ozone module to look at: Maximizer, Imager, Equalizer, Dynamics.</p>
+      </div>
+      <img class="shot" src="assets/master-mode.png" alt="What your master chain did: loudness before and after, and notes naming Ozone modules">
+    </div>
+
+    <div class="feature">
+      <div class="copy">
+        <span class="tag">HELP MODE</span>
+        <h3>Every number explains itself</h3>
+        <p>Turn on Help and rest the pointer on any meter, band or number to see what it is and how to use it. New to LUFS, PLR or LRA? This is the quickest way to learn them on your own music.</p>
+      </div>
+      <img class="shot" src="assets/help-mode.png" alt="Help mode explaining the integrated loudness meter">
+    </div>
+
+    <div class="feature flip">
+      <div class="copy">
+        <span class="tag">AND MORE</span>
+        <h3>Built for the way you work</h3>
+        <ul>
+          <li><b>Versions:</b> history grouped by song, with what changed since the last bounce</li>
+          <li><b>Open saved runs</b> without picking the files again</li>
+          <li><b>Stereo width</b> per band, with how much each band loses in mono</li>
+          <li><b>Detailed spectrum</b> down to 25 Hz</li>
+          <li><b>Tempo and key</b> for your mix and every reference</li>
+          <li><b>Your own playbook:</b> edit the advice text to match how you work</li>
+        </ul>
+      </div>
+      <img class="shot" src="assets/spectrum.png" alt="Spectral balance of the mix against the references' average">
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Themes</p>
+    <h2>Five looks, same panels.</h2>
+    <p class="sub">Studio (warm hardware with VU needles), Spectrum, Wavetable, a light Editorial theme, and the Original look.</p>
+    <img class="shot" src="assets/themes.png" alt="MixRef in its five themes: Studio, Spectrum, Wavetable, Editorial and Original">
+  </div>
+</section>
+
+<section>
+  <div class="wrap faq">
+    <p class="kicker">Questions</p>
+    <h2>Questions</h2>
+    <details>
+      <summary>What do I need?</summary>
+      <p>A Mac with Apple Silicon (M1 or later) running macOS 14 Sonoma or later. Nothing else to install: the analysis engine is built into the app. Intel Macs and Windows aren't supported.</p>
+    </details>
+    <details>
+      <summary>Does it work with my DAW?</summary>
+      <p>Yes. MixRef reads the stereo bounce, so it works with anything that exports audio. The advice mentions Ableton Live devices (EQ Eight, Utility) where it helps, and you can rewrite it in your own playbook.</p>
+    </details>
+    <details>
+      <summary>Do I need Ozone?</summary>
+      <p>No. Every finding has a Listen and an In the mix tip that work with any tools. The In Ozone tip is extra, for people who master with Ozone.</p>
+    </details>
+    <details>
+      <summary>Which files can I use?</summary>
+      <p>WAV, AIFF, FLAC, MP3 and AAC/M4A, for both your mix and the references.</p>
+    </details>
+    <details>
+      <summary>Does it upload my music?</summary>
+      <p>No. Everything runs on your Mac. There's no account, no upload and no internet connection needed.</p>
+    </details>
+    <details>
+      <summary>Will it make my track sound like the reference?</summary>
+      <p>It won't change your audio. It measures where your mix differs from the references in ways that are worth fixing, and tells you how. You make the changes, so you stay in control of the sound.</p>
+    </details>
+    <details>
+      <summary>How long does an analysis take?</summary>
+      <p>Usually 10 to 20 seconds for a mix and three references on an M-series Mac. References you've used before are remembered, so later runs are faster.</p>
+    </details>
+  </div>
+</section>
+
+<section id="buy">
+  <div class="wrap">
+    <div class="buy">
+      <p class="kicker">Get MixRef</p>
+      <div class="price">$9.99</div>
+      <p style="color:var(--muted);margin:0">One-time purchase. A Mac app, delivered by Gumroad.</p>
+      <ul>
+        <li>Apple Silicon Mac</li>
+        <li>macOS 14 or later</li>
+        <li>Runs offline</li>
+        <li>No account</li>
+        <li>Up to 4 references per analysis</li>
+      </ul>
+      <a class="btn btn-primary" href="https://sightsound.gumroad.com/l/mixref">Buy on Gumroad</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><b style="font-family:var(--mono);letter-spacing:4px;color:var(--text)">MIXREF</b> &nbsp;&copy; 2026 Sights Sound</span>
+    <span>Ozone is a trademark of iZotope. Ableton and Live are trademarks of Ableton AG. Spotify is a trademark of Spotify AB. MixRef is not affiliated with or endorsed by any of them.</span>
+  </div>
+</footer>
+
+</body>
+</html>
