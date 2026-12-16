@@ -43,6 +43,11 @@
   }
   a { color: var(--amber); }
   .wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+  .nav-right { display: flex; align-items: center; gap: 22px; flex-shrink: 0; }
+  .nav-right .btn { white-space: nowrap; }
+  .more-link { color: var(--muted); text-decoration: none; font-size: 14px; }
+  .more-link:hover { color: var(--text); }
+  @media (max-width: 640px) { .more-link { display: none; } }
   nav { display: flex; align-items: center; justify-content: space-between; padding: 26px 0; }
   .mark { display: flex; align-items: center; gap: 12px; font: 800 19px var(--mono); letter-spacing: 6px; color: var(--text); text-decoration: none; }
   .btn {
@@ -91,6 +96,9 @@
   .buy li::before { content: "● "; color: var(--green); font-size: 12px; }
   footer { padding: 70px 0 56px; color: var(--dim); font-size: 13px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 28px; }
+  footer .wrap.more { display: block; border-top: 0; padding-top: 0; margin-bottom: 14px; color: var(--muted); }
+  footer .wrap.more a { color: var(--text); text-decoration: none; }
+  footer .wrap.more a:hover { text-decoration: underline; }
   @media (max-width: 860px) {
     .steps, .grid3 { grid-template-columns: 1fr; }
     .feature, .feature.flip { grid-template-columns: 1fr; gap: 24px; }
@@ -103,7 +111,7 @@
 <div class="wrap">
   <nav>
     <a class="mark" href="#"><img src="assets/mark.svg" alt="" width="40" height="34">MIXREF</a>
-    <a class="btn btn-primary" href="https://sightsound.gumroad.com/l/mixref">Buy · $9.99</a>
+    <span class="nav-right"><a class="more-link" href="https://gitterhubbb.github.io/">More tools</a><a class="btn btn-primary" href="https://sightsound.gumroad.com/l/mixref">Buy · $10</a></span>
   </nav>
 
   <header class="hero">
@@ -257,7 +265,7 @@
   <div class="wrap">
     <div class="buy">
       <p class="kicker">Get MixRef</p>
-      <div class="price">$9.99</div>
+      <div class="price">$10</div>
       <p style="color:var(--muted);margin:0">One-time purchase. A Mac app, delivered by Gumroad.</p>
       <ul>
         <li>Apple Silicon Mac</li>
@@ -272,6 +280,7 @@
 </section>
 
 <footer>
+  <div class="wrap more">More tools from <a href="https://gitterhubbb.github.io/">Sights Sound</a>: <a href="https://gitterhubbb.github.io/rekit-site/">Rekit</a> · <a href="https://gitterhubbb.github.io/arrangement-labeler-site/">Arrangement Labeler</a></div>
   <div class="wrap">
     <span style="display:inline-flex;align-items:center;gap:10px"><img src="assets/mark.svg" alt="" width="26" height="22"><b style="font-family:var(--mono);letter-spacing:4px;color:var(--text)">MIXREF</b> &nbsp;&copy; 2026 Sights Sound</span>
     <span>Ozone is a trademark of iZotope. Ableton and Live are trademarks of Ableton AG. Spotify is a trademark of Spotify AB. MixRef is not affiliated with or endorsed by any of them.</span>
